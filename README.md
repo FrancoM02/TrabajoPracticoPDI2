@@ -9,6 +9,8 @@ Resolución en Python de los dos problemas del trabajo práctico:
 | 1 | `Problema1.py` | Detección y clasificación de monedas y dados (`monedas.jpg`) |
 | 2 | `Problema2.py` | Detección de patentes y segmentación de sus caracteres (`img01.png` a `img12.png`) |
 
+El informe con la descripción de los problemas, las dificultades, las técnicas utilizadas, capturas de los pasos intermedios y las conclusiones está en `informe_TP2.pdf`.
+
 ## Contenido del repositorio
 
 ```
@@ -16,6 +18,7 @@ Resolución en Python de los dos problemas del trabajo práctico:
 ├── Problema1.py
 ├── Problema2.py
 ├── README.md
+├── informe_TP2.pdf
 ├── TUIA_PDI_TP2_2026_C2.pdf   (enunciado)
 ├── monedas.jpg                (entrada del problema 1)
 └── img01.png ... img12.png    (entradas del problema 2)
