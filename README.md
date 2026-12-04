@@ -30,7 +30,7 @@ Como pide la cátedra, el repositorio contiene solo archivos `.py`, `.pdf`, `.md
 
 | Elemento | Versión |
 |---|---|
-| Python | 3.14.10 |
+| Python | 3.14.10 (también verificado con 3.13.14) |
 | numpy | 2.5.5 |
 | opencv-python | 5.1.0.95 |
 | matplotlib | 3.11.2 |
@@ -67,18 +67,20 @@ Salidas en `salidas/problema1/`: una imagen por etapa (`a0_original.png` a `a6_f
 
 ### Problema2.py
 
-1. **Detección de la placa (A).** Se prueban umbrales crecientes sobre la imagen en escala de grises y, en cada uno, se buscan componentes conectadas con forma de caracter (relación alto/ancho y tamaño, ver `info_patentes` del enunciado). Se elige el grupo de componentes de igual altura, alineadas y cercanas, con 6 elementos separados en dos grupos de 3. La recta que pasa por sus centros da la inclinación de la placa: se endereza la imagen y se recorta la placa.
-2. **Segmentación de caracteres (B).** Sobre la placa enderezada se toma una franja horizontal del alto de los caracteres (deja afuera el marco blanco, que a veces se pega a los caracteres) y se vuelve a buscar, con umbrales cercanos, el grupo de 6 caracteres.
+1. **Detección y segmentación de la placa (A).** Se prueban umbrales crecientes sobre la imagen en escala de grises y, en cada uno, se buscan componentes conectadas con forma de caracter (relación alto/ancho y tamaño, medidos sobre las 12 patentes). Se elige el grupo de componentes de igual altura, alineadas y cercanas, con 6 elementos separados en dos grupos de 3. La recta de cuadrados mínimos que pasa por sus centros (`np.polyfit`) da la inclinación: se endereza la imagen y se toma una región alrededor de los caracteres. Dentro de esa región se segmenta la placa por su contorno (Canny, clausura, relleno de huecos y apertura) y se acepta la componente que contiene a los caracteres si su tamaño es el de una placa. Si el marco no forma un contorno cerrado, la placa se estima con las proporciones medidas en las demás imágenes.
+2. **Segmentación de caracteres (B).** Sobre la placa enderezada se toma una franja horizontal del alto de los caracteres (deja afuera el marco blanco, que a veces se pega a los caracteres) y se vuelve a buscar, con umbrales cercanos, el grupo de 6 caracteres. Cada caracter se recorta por separado.
 
-Resultado: las 12 patentes detectadas y sus 6 caracteres segmentados.
+Resultado: las 12 patentes detectadas (10 placas segmentadas por su contorno y 2 estimadas: `img02` e `img12`) y sus 6 caracteres segmentados. Si en alguna imagen no se encuentra la patente, el script lo informa y sigue con las demás.
 
-Salidas en `salidas/problema2/`: `etapas_img<id>.png` (todas las etapas de cada imagen) y `resumen.png` (las 12 placas y sus caracteres).
+Salidas en `salidas/problema2/`: `etapas_img<id>.png` (todas las etapas de cada imagen, incluidos los caracteres individuales) y `resumen.png` (las 12 placas y sus caracteres).
 
 ## Parámetros configurables
 
-Al inicio de cada script hay constantes con los umbrales y tamaños usados, y `MOSTRAR_FIGURAS` para no mostrar las figuras en pantalla.
+Al inicio de cada script hay constantes con los umbrales y tamaños usados (en los comentarios están los valores medidos que los justifican), y `MOSTRAR_FIGURAS`: con `False` las figuras no se muestran en pantalla y solo se guardan en `salidas/`.
 
 ## Limitaciones conocidas
 
 - Problema 1: los umbrales de área dependen de la resolución de `monedas.jpg`. Con otra distancia de cámara habría que recalcularlos (el histograma de áreas `b1_histograma_areas.png` muestra los tres grupos).
+- Problema 1: la segmentación es sensible a los parámetros de Canny y de la dilatación. Funciona con Canny 20/60 y 25/75 y dilataciones de 21 a 31; con umbrales más altos algunos contornos quedan abiertos y con más bajos se unen objetos. El margen del factor de forma entre monedas (0.068) y dados (0.063) también es chico.
 - Problema 2: se asume una patente del formato anterior (letras claras sobre fondo oscuro, 3 letras y 3 números). Para la patente del Mercosur (letras oscuras sobre fondo blanco, 7 caracteres) haría falta invertir el umbral y cambiar la cantidad de caracteres.
+- Problema 2: solo se corrige la rotación de la placa, no la perspectiva. Cuando el marco no está completo (`img02`, `img12`) la placa se estima por proporciones y el recorte puede no coincidir exactamente con su borde.

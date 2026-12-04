@@ -1,0 +1,12 @@
+# Material de referencia de la catedra (no se entrega)
+CONTEXTO/
+contexto/
+
+# Salidas generadas por los scripts
+salidas/
+
+# Entornos y archivos temporales de Python
+.venv/
+venv/
+__pycache__/
+*.pyc

@@ -29,8 +29,8 @@ CARPETA_SALIDAS = os.path.join(CARPETA_SCRIPT, "salidas", "problema1")
 
 CANNY_TH1, CANNY_TH2 = 20, 60          # Umbrales de Canny (bajos: a la derecha el fondo es claro y los bordes son débiles)
 K_DILATACION = 21                      # Elemento estructural para cerrar los contornos antes de rellenar
-K_APERTURA = 61                        # Apertura final: elimina restos de bordes que no son objetos
-FP_UMBRAL = 0.066                      # Factor de forma A/P^2: círculo ideal = 0.0796, cuadrado = 0.0625
+K_APERTURA = 61                        # Apertura final: elimina restos de bordes (la moneda más chica mide ~270 px de diámetro)
+FP_UMBRAL = 0.066                      # Factor de forma A/P^2 (U7): círculo 0.0796, cuadrado 0.0625. Medido: monedas 0.068-0.071, dados 0.058-0.063
 AREA_10_CENTAVOS = 75000               # Área (pixels) por debajo de la cual la moneda es de 10 centavos
 AREA_1_PESO = 97000                    # Área por debajo de la cual es de 1 peso; por encima, de 50 centavos
 TH_PUNTOS = 90                         # Los puntos de los dados son casi negros
@@ -42,7 +42,8 @@ COLORES = {"10 centavos": (0, 120, 255), "1 peso": (0, 200, 0), "50 centavos": (
 
 def mostrar_y_guardar(img, titulo, archivo, color_img=False):
     # Muestra la etapa con imshow y la guarda en la carpeta de salidas
-    imshow(img, title=titulo, color_img=color_img, colorbar=False)
+    if MOSTRAR_FIGURAS:
+        imshow(img, title=titulo, color_img=color_img, colorbar=False)
     if color_img:
         img = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
     cv2.imwrite(os.path.join(CARPETA_SALIDAS, archivo), img)
@@ -159,14 +160,17 @@ def main():
     print(f"Total de monedas: {len(monedas)} | Monto total: $ {total:.2f}")
 
     # Histograma de áreas: muestra los tres grupos y los umbrales elegidos
-    plt.figure()
+    fig = plt.figure()
     for tipo in conteo:
         plt.hist([a for a, t in areas if t == tipo], bins=np.arange(50000, 115000, 2000), color=np.array(COLORES[tipo]) / 255, label=tipo)
     plt.axvline(AREA_10_CENTAVOS, color="k", linestyle="--")
     plt.axvline(AREA_1_PESO, color="k", linestyle="--")
     plt.xlabel("Área (pixels)"), plt.ylabel("Cantidad de monedas"), plt.legend(), plt.title("Áreas de las monedas y umbrales")
-    plt.savefig(os.path.join(CARPETA_SALIDAS, "b1_histograma_areas.png"))
-    plt.show(block=False)
+    fig.savefig(os.path.join(CARPETA_SALIDAS, "b1_histograma_areas.png"))
+    if MOSTRAR_FIGURAS:
+        plt.show(block=False)
+    else:
+        plt.close(fig)
     mostrar_y_guardar(img_monedas, "Clasificación de monedas", "b2_monedas.png", color_img=True)
 
     # --- C. Valor de los dados ---
